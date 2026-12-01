@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة التقرير الشهري للموظفين</title>
+<link href="https://fonts.googleapis.com/css2?family=Alyamama:wght@300..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#173b5e;
+  --blue:#24618f;
+  --bg1:#e8f0f8;
+  --bg2:#d6e4f2;
+  --text:#1d2a36;
+  --muted:#667788;
+  --red:#b42318;
+  --glass:rgba(255,255,255,.55);
+  --glass-strong:rgba(255,255,255,.72);
+  --glass-border:rgba(255,255,255,.75);
+  --glass-shadow:0 8px 32px rgba(23,59,94,.12);
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  font-family:'Alyamama',Tahoma,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #b9d4ec 0%, transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, #c7dff0 0%, transparent 55%),
+    radial-gradient(900px 600px at 50% 110%, #a8c8e6 0%, transparent 60%),
+    linear-gradient(135deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;
+  padding-bottom:30px;
+}
+header{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,rgba(23,59,94,.92),rgba(43,109,158,.82));
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid rgba(255,255,255,.25);
+  color:#fff;padding:26px 20px;
+  box-shadow:0 10px 30px rgba(23,59,94,.18);
+}
+header::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(600px 200px at 85% -40%, rgba(255,255,255,.28), transparent 70%);
+  pointer-events:none;
+}
+header h1{margin:0 0 8px;font-size:clamp(20px,4vw,29px);letter-spacing:.2px;font-weight:800}
+header p{margin:0;color:#e1edf7;font-size:14px;opacity:.95;font-weight:400}
+main{max-width:1300px;margin:22px auto;padding:0 16px}
+nav{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;
+  background:var(--glass);
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  padding:10px;box-shadow:var(--glass-shadow);
+}
+nav button,.btn{
+  border:1px solid rgba(255,255,255,.6);border-radius:12px;
+  padding:11px 16px;background:rgba(255,255,255,.55);color:var(--navy);
+  font-family:'Alyamama',Tahoma,sans-serif;font-weight:600;font-size:14px;
+  cursor:pointer;transition:.25s ease;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+nav button:hover,.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.8)}
+nav button.active,.btn.primary{
+  background:linear-gradient(135deg,var(--blue),#2b6d9e);
+  color:#fff;border-color:rgba(255,255,255,.4);
+  box-shadow:0 6px 18px rgba(36,97,143,.35);
+}
+.btn.secondary{background:rgba(232,238,244,.75);color:var(--navy)}
+.btn.danger{background:rgba(255,240,239,.85);color:var(--red);border-color:rgba(180,35,24,.15)}
+.panel{
+  display:none;background:var(--glass-strong);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid var(--glass-border);border-radius:var(--radius);
+  padding:22px;margin-bottom:18px;box-shadow:var(--glass-shadow);
+  animation:fadeIn .35s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel.active{display:block}
+.panel h2{font-size:19px;margin:0 0 16px;color:var(--navy);display:flex;align-items:center;gap:8px;font-weight:700}
+.panel h2::before{content:"";width:6px;height:22px;border-radius:6px;background:linear-gradient(180deg,var(--blue),var(--navy))}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:700;color:#435568}
+input,select,textarea{
+  width:100%;border:1px solid rgba(203,214,224,.9);border-radius:10px;
+  padding:10px 11px;font-family:'Alyamama',Tahoma,sans-serif;font-size:14px;
+  background:rgba(255,255,255,.75);color:var(--text);min-height:41px;
+  transition:.2s ease;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,97,143,.15);background:#fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.note{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.8}
+.table-wrap{
+  overflow:auto;margin-top:14px;border:1px solid rgba(216,225,234,.8);
+  border-radius:14px;background:rgba(255,255,255,.5);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+table{width:100%;border-collapse:collapse;min-width:1100px;background:transparent}
+th,td{padding:8px 6px;border:1px solid rgba(216,225,234,.7);text-align:center;font-size:12px;white-space:nowrap;font-family:'Alyamama',Tahoma,sans-serif}
+th{background:rgba(234,241,247,.85);color:var(--navy);position:sticky;top:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-weight:700}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:.15s ease}
+tbody tr:hover{background:rgba(255,255,255,.6)}
+.empty{padding:26px;color:var(--muted);text-align:center}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{border:1px solid var(--glass-border);border-radius:14px;padding:16px;background:rgba(255,255,255,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(23,59,94,.07)}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:24px;color:var(--navy);margin-top:6px;font-weight:800}
+.hidden{display:none!important}
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;background:rgba(237,244,250,.9);color:#22577f;font-size:12px;border:1px solid rgba(36,97,143,.12);font-weight:600}
+.day-badge{display:inline-block;padding:2px 8px;border-radius:8px;background:rgba(36,97,143,.1);color:#22577f;font-size:12px;font-weight:700;margin:1px}
+.date-with-day{display:flex;align-items:center;gap:6px}
+.date-with-day input[type="date"]{flex:1}
+.date-day-pill{
+  flex:0 0 auto;padding:8px 10px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),#2b6d9e);color:#fff;
+  font-size:12px;font-weight:700;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(36,97,143,.25);
+  min-width:70px;text-align:center;
+}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+
+/* تنسيق الجدول المفصل للتقرير */
+#reportTable th { background:#fce4d6; color:#000; border:1px solid #c9b39b; font-size:11px; padding:6px 4px;}
+#reportTable th.group-header { background:#f8cbad; }
+#reportTable td { border:1px solid #c9b39b; padding:6px 4px; font-size:11px;}
+#reportTable td.merged { font-weight:700; background:rgba(255,255,255,0.4); }
+
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.panel{padding:15px}nav button{flex:1}.actions .btn{flex:1}}
+@media print{
+  header,nav,.no-print,.actions,footer{display:none!important}
+  body{background:#fff}
+  main{max-width:none;margin:0;padding:0}
+  .panel{display:block!important;border:0;box-shadow:none;padding:0;margin:0 0 15px;backdrop-filter:none;background:#fff}
+  .table-wrap{overflow:visible;border:0;background:#fff;box-shadow:none;}
+  table{min-width:0; width:100%;}
+  th,td{font-size:9px;padding:4px}
+  #reportTable th { background:#fce4d6 !important; color:#000 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  #reportTable th.group-header { background:#f8cbad !important; }
+  #reportTable td { border:1px solid #000 !important; }
+  #reportTable td.merged { background:#f9f9f9 !important; }
+  .panel:not(#reportPanel){display:none!important}
+  .date-day-pill{box-shadow:none;background:#eee;color:#000;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>نظام إدارة التقرير الشهري للموظفين</h1>
+<p>تسجيل الإجازات والواجبات والإجازات المرضية والتكليفات وإعداد ملخص شهري قابل للطباعة</p>
+</header>
+<main>
+<nav class="no-print">
+<button class="active" data-tab="entryPanel">إضافة حركة</button>
+<button data-tab="recordsPanel">سجل الحركات</button>
+<button data-tab="employeesPanel">الموظفون</button>
+<button data-tab="reportPanel">التقرير الشهري</button>
+</nav>
+
+<section id="entryPanel" class="panel active">
+<h2>إضافة حركة لموظف</h2>
+<div class="grid">
+<div class="field"><label for="employee">اسم الموظف</label><select id="employee"><option value="">اختر الموظف</option></select></div>
+<div class="field"><label for="kind">نوع الحركة</label><select id="kind">
+<option value="">اختر نوع الحركة</option>
+<option>اجازة اعتيادية</option>
+<option>اجازة زمنية</option>
+<option>واجب</option>
+<option>اجازة مرضية</option>
+<option>تكليف</option>
+</select></div>
+
+<div class="field">
+  <label for="date">اليوم والتاريخ</label>
+  <div class="date-with-day">
+    <input id="date" type="date">
+    <span id="dateDayPill" class="date-day-pill">—</span>
+  </div>
+</div>
+
+<div class="field hidden" id="fromWrap"><label for="timeFrom">الوقت من</label><input id="timeFrom" type="time"></div>
+<div class="field hidden" id="toWrap"><label for="timeTo">الوقت إلى</label><input id="timeTo" type="time"></div>
+<div class="field hidden" id="destinationWrap"><label for="destination">جهة التكليف</label><input id="destination" type="text" placeholder="أدخل جهة التكليف"></div>
+<div class="field"><label for="details">ملاحظات (اختياري)</label><input id="details" type="text" placeholder="ملاحظات إضافية"></div>
+</div>
+<div class="note" id="dayPreview">يظهر اسم اليوم بجانب التاريخ مباشرة بعد اختيار التاريخ.</div>
+<div class="actions"><button class="btn primary" id="saveMovement">حفظ الحركة</button><button class="btn secondary" id="clearMovement">تفريغ الحقول</button></div>
+<p class="note">في جميع الحركات يُسجَّل اليوم والتاريخ. الإجازة الزمنية فقط تُسجَّل بالإضافة إلى الوقت من/إلى.</p>
+</section>
+
+<section id="recordsPanel" class="panel">
+<h2>سجل الحركات</h2>
+<div class="grid no-print">
+<div class="field"><label for="filterEmployee">تصفية حسب الموظف</label><select id="filterEmployee"><option value="">كل الموظفين</option></select></div>
+<div class="field"><label for="filterKind">تصفية حسب المفردة</label><select id="filterKind"><option value="">كل الحركات</option><option>اجازة اعتيادية</option><option>اجازة زمنية</option><option>واجب</option><option>اجازة مرضية</option><option>تكليف</option></select></div>
+<div class="field"><label for="filterMonth">الشهر</label><input id="filterMonth" type="month"></div>
+</div>
+<div class="actions no-print"><button class="btn secondary" id="clearFilters">إلغاء التصفية</button><button class="btn secondary" id="exportCsv">تصدير CSV</button><button class="btn secondary" onclick="window.print()">طباعة السجل</button></div>
+<div class="table-wrap"><table><thead><tr><th>تسلسل</th><th>اسم الموظف</th><th>المفردة</th><th>اليوم</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المدة</th><th>جهة التكليف</th><th class="no-print">إجراء</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
+</section>
+
+<section id="employeesPanel" class="panel">
+<h2>إدارة أسماء الموظفين</h2>
+<div class="grid">
+<div class="field"><label for="newEmployee">اسم الموظف</label><input id="newEmployee" placeholder="اكتب الاسم الكامل"></div>
+</div>
+<div class="actions"><button class="btn primary" id="addEmployee">إضافة موظف</button><button class="btn secondary" id="restoreNames">استعادة قائمة الأسماء الأصلية</button></div>
+<div class="table-wrap"><table><thead><tr><th>تسلسل</th><th>اسم الموظف</th><th>عدد الحركات المسجلة</th><th>إجراء</th></tr></thead><tbody id="employeesBody"></tbody></table></div>
+<p class="note">لا يمكن حذف موظف لديه حركات مسجلة إلا بعد حذف حركاته من سجل الحركات.</p>
+</section>
+
+<section id="reportPanel" class="panel">
+<h2>التقرير الشهري</h2>
+<div class="grid no-print">
+<div class="field"><label for="reportMonth">الشهر المطلوب</label><input id="reportMonth" type="month"></div>
+<div class="field"><label for="reportEmployee">الموظف</label><select id="reportEmployee"><option value="">كل الموظفين</option></select></div>
+</div>
+<div class="cards" id="stats"></div>
+
+<!-- الجدول الجديد المفصل بحسب الصورة المرفقة -->
+<div class="table-wrap">
+  <table id="reportTable">
+    <thead>
+      <!-- الصف الأول: مجموعات العناوين -->
+      <tr>
+        <th rowspan="2">ت</th>
+        <th rowspan="2">اسم الموظف</th>
+        <th colspan="2" class="group-header">اعتيادية</th>
+        <th colspan="3" class="group-header">الزمنية</th>
+        <th colspan="2" class="group-header">الواجب</th>
+        <th colspan="2" class="group-header">المرضية</th>
+        <th colspan="3" class="group-header">التكليف</th>
+      </tr>
+      <!-- الصف الثاني: الأعمدة الفرعية -->
+      <tr>
+        <th>اليوم</th>
+        <th>التاريخ</th>
+        <th>اليوم</th>
+        <th>التاريخ</th>
+        <th>الوقت </th>
+        <th>اليوم</th>
+        <th>التاريخ</th>
+        <th>اليوم</th>
+        <th>التاريخ</th>
+        <th>اليوم</th>
+        <th>التاريخ</th>
+        <th>الجهة</th>
+      </tr>
+    </thead>
+    <tbody id="reportBody"></tbody>
+  </table>
+</div>
+<div class="actions no-print"><button class="btn primary" onclick="window.print()">طباعة التقرير</button></div>
+<p class="note">اختر الشهر لعرض تفاصيل الحركات المسجلة لكل موظف. يتم دمج الخلايا تلقائياً للموظف الواحد.</p>
+</section>
+</main>
+<footer>نظام محلي لإدارة التقرير الشهري للموظفين</footer>
+<script>
+const KEY='staff_monthly_report_v2';
+const OFFICIAL_EMPLOYEES=["ماهر اوسف حمو", "محمد مطيران خضير", "ماهر داود نزال عيسى", "علي نايف سلطان", "اسماعيل تركي شيخو", "بشير احمد محمود", "فؤاد محمد خضير", "عبدالجبار عباس سليمان شيخو", "يونس صالح محمد احمد", "محسن علي حمد", "طارق احمد محمد", "دنيا صباح علي حسو", "فهد تركي شيخو احمد", "علي احمد محمد احمد", "ميسر عبد ياسين محمد", "ثامر خضير سليمان عبدالرحمن", "ايمان جمال عطية عبدالله", "سحر عبدالله حامد", "محمد حسين علي جاسم", "خطر حبيب حسن حسين", "إبراهيم محمد علي محمد", "ندى دحام جاسم سليمان", "برزان محمد حسن علي", "محسن علي حمد اسعد", "فنار بنكين رشيد محمد", "عبدالرحمن عبدالله احمد مصطفى", "فلاح جدعان مناور خلف", "اسيا محمد احمد جاسم", "سعد حميد سراي علي", "وطبان سلطان احمد خليف", "اسراء وعدالله عبدالغفور", "أسامة عبدالمعين ذنون", "عبدالمحسن عبدالعزيز شويخ", "علي إسماعيل رومي", "عبدالحكيم عبدالجليل حميد", "محسن عبدالله ذياب"];
+let data={employees:[...OFFICIAL_EMPLOYEES],movements:[]};
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY));
+ if(saved && typeof saved==='object'){
+   const savedEmployees=Array.isArray(saved.employees)?saved.employees:[];
+   data.employees=[...new Set([...OFFICIAL_EMPLOYEES,...savedEmployees.filter(x=>typeof x==='string'&&x.trim())])];
+   data.movements=Array.isArray(saved.movements)?saved.movements:[];
+ }
+}catch(e){ data={employees:[...OFFICIAL_EMPLOYEES],movements:[]}; }
+const $=id=>document.getElementById(id);
+const today=new Date(); const monthNow=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+$('reportMonth').value=monthNow;$('filterMonth').value=monthNow;$('date').value=today.toISOString().slice(0,10);
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function dayName(date){if(!date)return '';return new Intl.DateTimeFormat('ar-IQ',{weekday:'long'}).format(new Date(date+'T12:00:00'))}
+function duration(a,b){if(!a||!b)return '';let [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let mins=(h2*60+m2)-(h1*60+m1);if(mins<0)mins+=1440;return `${Math.floor(mins/60)} ساعة ${mins%60} دقيقة`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refreshEmployees(){
+ for(const id of ['employee','filterEmployee','reportEmployee']){
+  const el=$(id),val=el.value;el.innerHTML=(id==='employee'?'<option value="">اختر الموظف</option>':'<option value="">كل الموظفين</option>')+data.employees.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(data.employees.includes(val))el.value=val;
+ }
+ $('employeesBody').innerHTML=data.employees.length?data.employees.map((n,i)=>`<tr><td>${i+1}</td><td>${esc(n)}</td><td>${data.movements.filter(m=>m.employee===n).length}</td><td><button class="btn danger" onclick="deleteEmployee(${i})">حذف</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">لا توجد أسماء موظفين بعد</td></tr>';
+}
+function showKindFields(){
+ const k=$('kind').value, timed=k==='اجازة زمنية', assigned=k==='تكليف';
+ $('fromWrap').classList.toggle('hidden',!timed);
+ $('toWrap').classList.toggle('hidden',!timed);
+ $('destinationWrap').classList.toggle('hidden',!assigned);
+}
+function updateDateDay(){
+ const d=$('date').value;
+ const dn=dayName(d);
+ const pill=$('dateDayPill');
+ if(d && dn){ pill.textContent=dn; pill.style.display='inline-block'; }
+ else { pill.textContent='—'; pill.style.display='inline-block'; }
+ $('dayPreview').textContent = d ? ('اليوم: '+dn+' — التاريخ: '+d) : 'يظهر اسم اليوم بجانب التاريخ مباشرة بعد اختيار التاريخ.';
+}
+function saveMovement(){
+ const employee=$('employee').value,kind=$('kind').value,date=$('date').value;
+ if(!employee||!kind||!date){alert('يرجى اختيار اسم الموظف ونوع الحركة والتاريخ.');return}
+ const timeFrom=$('timeFrom').value,timeTo=$('timeTo').value;
+ if(kind==='اجازة زمنية'&&(!timeFrom||!timeTo)){alert('يرجى إدخال وقت البداية ووقت النهاية للإجازة الزمنية.');return}
+ if(kind==='تكليف'&&!$('destination').value.trim()){alert('يرجى إدخال جهة التكليف.');return}
+ data.movements.push({id:Date.now()+Math.random(),employee,kind,date,day:dayName(date),timeFrom:kind==='اجازة زمنية'?timeFrom:'',timeTo:kind==='اجازة زمنية'?timeTo:'',destination:kind==='تكليف'?$('destination').value.trim():'',details:$('details').value.trim()});
+ persist();render();$('kind').value='';$('timeFrom').value='';$('timeTo').value='';$('destination').value='';$('details').value='';showKindFields();updateDateDay();alert('تم حفظ الحركة بنجاح.');
+}
+function deleteMovement(id){if(confirm('هل تريد حذف هذه الحركة؟')){data.movements=data.movements.filter(m=>m.id!==id);persist();render()}}
+function deleteEmployee(i){let n=data.employees[i];if(data.movements.some(m=>m.employee===n)){alert('لا يمكن حذف الموظف لوجود حركات مسجلة باسمه. احذف حركاته أولاً.');return}if(confirm('حذف الموظف: '+n+'؟')){data.employees.splice(i,1);persist();render()}}
+function renderRecords(){
+ let arr=[...data.movements].sort((a,b)=>b.date.localeCompare(a.date));
+ if($('filterEmployee').value)arr=arr.filter(m=>m.employee===$('filterEmployee').value);
+ if($('filterKind').value)arr=arr.filter(m=>m.kind===$('filterKind').value);
+ if($('filterMonth').value)arr=arr.filter(m=>m.date.startsWith($('filterMonth').value));
+ $('recordsBody').innerHTML=arr.length?arr.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.employee)}</td><td><span class="tag">${esc(m.kind)}</span></td><td><span class="day-badge">${m.day||dayName(m.date)}</span></td><td>${m.date}</td><td>${m.timeFrom||'—'}</td><td>${m.timeTo||'—'}</td><td>${m.kind==='اجازة زمنية'?duration(m.timeFrom,m.timeTo):'—'}</td><td>${esc(m.destination||'—')}</td><td class="no-print"><button class="btn danger" onclick="deleteMovement(${m.id})">حذف</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">لا توجد حركات مطابقة</td></tr>';
+}
+
+function renderReport(){
+ const month=$('reportMonth').value;
+ const emp=$('reportEmployee').value;
+ 
+ // جلب الحركات المطلوبة للشهر المحدد (وإن تم تحديد موظف)
+ let arr=data.movements.filter(m=>month&&m.date.startsWith(month)&&(!emp||m.employee===emp));
+
+ // تجهيز بيانات كل موظف
+ const employeesData = {};
+ data.employees.filter(n=>!emp||n===emp).forEach(n => {
+    employeesData[n] = { regular:[], timed:[], duty:[], sick:[], assign:[] };
+ });
+
+ arr.forEach(m => {
+    const c = employeesData[m.employee];
+    if (!c) return;
+    if(m.kind === 'اجازة اعتيادية') c.regular.push(m);
+    if(m.kind === 'اجازة زمنية') c.timed.push(m);
+    if(m.kind === 'واجب') c.duty.push(m);
+    if(m.kind === 'اجازة مرضية') c.sick.push(m);
+    if(m.kind === 'تكليف') c.assign.push(m);
+ });
+
+ // حساب الإحصائيات للبطاقات العلوية
+ let totalReg = 0, totalTimed = 0, totalDuty = 0, totalSick = 0, totalAssign = 0, totalMins = 0;
+ Object.values(employeesData).forEach(c => {
+    totalReg += c.regular.length;
+    totalTimed += c.timed.length;
+    totalDuty += c.duty.length;
+    totalSick += c.sick.length;
+    totalAssign += c.assign.length;
+    c.timed.forEach(m => {
+        const [h1,mi1] = m.timeFrom.split(':').map(Number);
+        const [h2,mi2] = m.timeTo.split(':').map(Number);
+        let d = h2*60+mi2 - h1*60 - mi1;
+        if (d < 0) d += 1440;
+        totalMins += d;
+    });
+ });
+
+ $('stats').innerHTML = [
+   ['عدد الموظفين', Object.keys(employeesData).length],
+   ['الإجازات الاعتيادية', totalReg],
+   ['الإجازات الزمنية', totalTimed],
+   ['مجموع الزمن', `${Math.floor(totalMins/60)} س ${totalMins%60} د`],
+   ['الواجبات', totalDuty],
+   ['التكليفات', totalAssign],
+   ['الإجازات المرضية', totalSick]
+ ].map(x=>`<div class="stat"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+
+ let html = '';
+ const names = Object.keys(employeesData);
+ let counter = 1;
+
+ names.forEach(name => {
+    const c = employeesData[name];
+    // نحدد أقصى عدد من الصفوف المطلوبة لهذا الموظف
+    const maxRows = Math.max(
+        c.regular.length, c.timed.length, c.duty.length, c.sick.length, c.assign.length, 1
+    );
+    
+    // نجمع كل الصفوف المتعلقة بهذا الموظف
+    let rowsHtml = '';
+    for (let i = 0; i < maxRows; i++) {
+        const reg = c.regular[i];
+        const timed = c.timed[i];
+        const duty = c.duty[i];
+        const sick = c.sick[i];
+        const assign = c.assign[i];
+        
+        rowsHtml += `<tr>
+            ${i===0 ? `<td rowspan="${maxRows}" class="merged">${counter}</td><td rowspan="${maxRows}" class="merged">${esc(name)}</td>` : ''}
+            
+            <td>${reg ? (reg.day || dayName(reg.date)) : ''}</td>
+            <td>${reg ? reg.date : ''}</td>
+            
+            <td>${timed ? (timed.day || dayName(timed.date)) : ''}</td>
+            <td>${timed ? timed.date : ''}</td>
+            <td>${timed ? timed.timeFrom : ''}</td>
+            
+            <td>${duty ? (duty.day || dayName(duty.date)) : ''}</td>
+            <td>${duty ? duty.date : ''}</td>
+            
+            <td>${sick ? (sick.day || dayName(sick.date)) : ''}</td>
+            <td>${sick ? sick.date : ''}</td>
+            
+            <td>${assign ? (assign.day || dayName(assign.date)) : ''}</td>
+            <td>${assign ? assign.date : ''}</td>
+            <td>${assign ? esc(assign.destination) : ''}</td>
+        </tr>`;
+    }
+    html += rowsHtml;
+    counter++;
+ });
+
+ $('reportBody').innerHTML = html || '<tr><td colspan="14" class="empty">لا توجد بيانات لعرضها في هذا الشهر</td></tr>';
+}
+function render(){refreshEmployees();renderRecords();renderReport();updateDateDay()}
+$('restoreNames').onclick=()=>{data.employees=[...new Set([...OFFICIAL_EMPLOYEES,...data.employees])];persist();render();alert('تمت استعادة قائمة الأسماء الأصلية.');};
+$('addEmployee').onclick=()=>{let n=$('newEmployee').value.trim();if(!n)return alert('اكتب اسم الموظف أولاً.');if(data.employees.includes(n))return alert('اسم الموظف موجود مسبقاً.');data.employees.push(n);data.employees.sort((a,b)=>a.localeCompare(b,'ar'));$('newEmployee').value='';persist();render()};
+$('saveMovement').onclick=saveMovement;$('kind').onchange=showKindFields;
+$('date').addEventListener('change',updateDateDay);
+$('date').addEventListener('input',updateDateDay);
+$('clearMovement').onclick=()=>{['employee','kind','timeFrom','timeTo','destination','details'].forEach(id=>$(id).value='');showKindFields();updateDateDay()};
+['filterEmployee','filterKind','filterMonth'].forEach(id=>$(id).addEventListener('change',renderRecords));
+['reportMonth','reportEmployee'].forEach(id=>$(id).addEventListener('change',renderReport));
+$('clearFilters').onclick=()=>{$('filterEmployee').value='';$('filterKind').value='';$('filterMonth').value='';renderRecords()};
+$('exportCsv').onclick=()=>{let rows=[['الموظف','المفردة','اليوم','التاريخ','من','إلى','المدة','جهة التكليف'],...data.movements.map(m=>[m.employee,m.kind,m.day||dayName(m.date),m.date,m.timeFrom,m.timeTo,m.kind==='اجازة زمنية'?duration(m.timeFrom,m.timeTo):'',m.destination])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='سجل_الحركات.csv';a.click();URL.revokeObjectURL(a.href)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='reportPanel')renderReport()});
+showKindFields();persist();render();
+</script>
+</body>
+</html>
