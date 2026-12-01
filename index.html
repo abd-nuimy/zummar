@@ -50,7 +50,7 @@ header::after{
 }
 header h1{margin:0 0 8px;font-size:clamp(20px,4vw,29px);letter-spacing:.2px;font-weight:800}
 header p{margin:0;color:#e1edf7;font-size:14px;opacity:.95;font-weight:400}
-main{max-width:1300px;margin:22px auto;padding:0 16px}
+main{max-width:1350px;margin:22px auto;padding:0 16px}
 nav{
   display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;
   background:var(--glass);
@@ -130,11 +130,35 @@ tbody tr:hover{background:rgba(255,255,255,.6)}
 }
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
-/* تنسيق الجدول المفصل للتقرير */
-#reportTable th { background:#fce4d6; color:#000; border:1px solid #c9b39b; font-size:11px; padding:6px 4px;}
-#reportTable th.group-header { background:#f8cbad; }
-#reportTable td { border:1px solid #c9b39b; padding:6px 4px; font-size:11px;}
-#reportTable td.merged { font-weight:700; background:rgba(255,255,255,0.4); }
+/* تنسيق الجدول المفصل للتقرير بألوان الموقع */
+#reportTable th { 
+  background: linear-gradient(135deg, var(--blue), #2b6d9e); 
+  color: #fff; 
+  border: 1px solid rgba(255,255,255,0.2); 
+  font-size: 11px; padding: 8px 4px;
+  font-weight: 700;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+#reportTable th.group-header { 
+  background: linear-gradient(135deg, var(--navy), #0f2a45); 
+  color: #fff;
+  border-bottom: 2px solid var(--blue);
+}
+#reportTable td { 
+  border: 1px solid rgba(216,225,234,.7); 
+  padding: 6px 4px; 
+  font-size: 11px;
+  color: var(--text);
+}
+#reportTable td.merged { 
+  font-weight: 800; 
+  background: rgba(232, 240, 248, 0.7); 
+  color: var(--navy);
+  border-left: 2px solid var(--blue);
+}
+#reportTable tbody tr:hover td {
+  background: rgba(255,255,255,0.8);
+}
 
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.panel{padding:15px}nav button{flex:1}.actions .btn{flex:1}}
@@ -146,10 +170,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   .table-wrap{overflow:visible;border:0;background:#fff;box-shadow:none;}
   table{min-width:0; width:100%;}
   th,td{font-size:9px;padding:4px}
-  #reportTable th { background:#fce4d6 !important; color:#000 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-  #reportTable th.group-header { background:#f8cbad !important; }
+  /* تأكيد طباعة الألوان للمتصفح */
+  #reportTable th { background: var(--blue) !important; color: #fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  #reportTable th.group-header { background: var(--navy) !important; }
   #reportTable td { border:1px solid #000 !important; }
-  #reportTable td.merged { background:#f9f9f9 !important; }
+  #reportTable td.merged { background:#f0f4f8 !important; }
   .panel:not(#reportPanel){display:none!important}
   .date-day-pill{box-shadow:none;background:#eee;color:#000;border:1px solid #ccc}
 }
@@ -228,31 +253,35 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </div>
 <div class="cards" id="stats"></div>
 
-<!-- الجدول الجديد المفصل بحسب الصورة المرفقة -->
+<!-- الجدول المفصل بألوان الموقع -->
 <div class="table-wrap">
   <table id="reportTable">
     <thead>
-      <!-- الصف الأول: مجموعات العناوين -->
       <tr>
         <th rowspan="2">ت</th>
         <th rowspan="2">اسم الموظف</th>
         <th colspan="2" class="group-header">اعتيادية</th>
-        <th colspan="3" class="group-header">الزمنية</th>
+        <th colspan="5" class="group-header">الزمنية</th>
         <th colspan="2" class="group-header">الواجب</th>
         <th colspan="2" class="group-header">المرضية</th>
         <th colspan="3" class="group-header">التكليف</th>
       </tr>
-      <!-- الصف الثاني: الأعمدة الفرعية -->
       <tr>
         <th>اليوم</th>
         <th>التاريخ</th>
+        
         <th>اليوم</th>
         <th>التاريخ</th>
-        <th>الوقت </th>
+        <th>الوقت من</th>
+        <th>الوقت الى</th>
+        <th>مجموع الساعات</th>
+        
         <th>اليوم</th>
         <th>التاريخ</th>
+        
         <th>اليوم</th>
         <th>التاريخ</th>
+        
         <th>اليوم</th>
         <th>التاريخ</th>
         <th>الجهة</th>
@@ -283,7 +312,27 @@ const today=new Date(); const monthNow=`${today.getFullYear()}-${String(today.ge
 $('reportMonth').value=monthNow;$('filterMonth').value=monthNow;$('date').value=today.toISOString().slice(0,10);
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
 function dayName(date){if(!date)return '';return new Intl.DateTimeFormat('ar-IQ',{weekday:'long'}).format(new Date(date+'T12:00:00'))}
-function duration(a,b){if(!a||!b)return '';let [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let mins=(h2*60+m2)-(h1*60+m1);if(mins<0)mins+=1440;return `${Math.floor(mins/60)} ساعة ${mins%60} دقيقة`}
+
+// تنسيق الوقت بنظام 12 ساعة (صباحاً / مساءً)
+function formatTime12(time24){
+  if(!time24) return '';
+  let [h, m] = time24.split(':').map(Number);
+  const period = h >= 12 ? 'م' : 'ص';
+  h = h % 12;
+  h = h ? h : 12;
+  const mm = String(m).padStart(2, '0');
+  return `${h}:${mm} ${period}`;
+}
+
+// حساب المدة الإجمالية
+function duration(a,b){
+  if(!a||!b)return '';
+  let [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);
+  let mins=(h2*60+m2)-(h1*60+m1);
+  if(mins<0)mins+=1440;
+  return `${Math.floor(mins/60)} ساعة ${mins%60} دقيقة`;
+}
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function refreshEmployees(){
  for(const id of ['employee','filterEmployee','reportEmployee']){
@@ -322,17 +371,26 @@ function renderRecords(){
  if($('filterEmployee').value)arr=arr.filter(m=>m.employee===$('filterEmployee').value);
  if($('filterKind').value)arr=arr.filter(m=>m.kind===$('filterKind').value);
  if($('filterMonth').value)arr=arr.filter(m=>m.date.startsWith($('filterMonth').value));
- $('recordsBody').innerHTML=arr.length?arr.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.employee)}</td><td><span class="tag">${esc(m.kind)}</span></td><td><span class="day-badge">${m.day||dayName(m.date)}</span></td><td>${m.date}</td><td>${m.timeFrom||'—'}</td><td>${m.timeTo||'—'}</td><td>${m.kind==='اجازة زمنية'?duration(m.timeFrom,m.timeTo):'—'}</td><td>${esc(m.destination||'—')}</td><td class="no-print"><button class="btn danger" onclick="deleteMovement(${m.id})">حذف</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">لا توجد حركات مطابقة</td></tr>';
+ $('recordsBody').innerHTML=arr.length?arr.map((m,i)=>`<tr>
+    <td>${i+1}</td>
+    <td>${esc(m.employee)}</td>
+    <td><span class="tag">${esc(m.kind)}</span></td>
+    <td><span class="day-badge">${m.day||dayName(m.date)}</span></td>
+    <td>${m.date}</td>
+    <td>${formatTime12(m.timeFrom)||'—'}</td>
+    <td>${formatTime12(m.timeTo)||'—'}</td>
+    <td>${m.kind==='اجازة زمنية'?duration(m.timeFrom,m.timeTo):'—'}</td>
+    <td>${esc(m.destination||'—')}</td>
+    <td class="no-print"><button class="btn danger" onclick="deleteMovement(${m.id})">حذف</button></td>
+ </tr>`).join(''):'<tr><td colspan="10" class="empty">لا توجد حركات مطابقة</td></tr>';
 }
 
 function renderReport(){
  const month=$('reportMonth').value;
  const emp=$('reportEmployee').value;
  
- // جلب الحركات المطلوبة للشهر المحدد (وإن تم تحديد موظف)
  let arr=data.movements.filter(m=>month&&m.date.startsWith(month)&&(!emp||m.employee===emp));
 
- // تجهيز بيانات كل موظف
  const employeesData = {};
  data.employees.filter(n=>!emp||n===emp).forEach(n => {
     employeesData[n] = { regular:[], timed:[], duty:[], sick:[], assign:[] };
@@ -348,7 +406,6 @@ function renderReport(){
     if(m.kind === 'تكليف') c.assign.push(m);
  });
 
- // حساب الإحصائيات للبطاقات العلوية
  let totalReg = 0, totalTimed = 0, totalDuty = 0, totalSick = 0, totalAssign = 0, totalMins = 0;
  Object.values(employeesData).forEach(c => {
     totalReg += c.regular.length;
@@ -381,12 +438,10 @@ function renderReport(){
 
  names.forEach(name => {
     const c = employeesData[name];
-    // نحدد أقصى عدد من الصفوف المطلوبة لهذا الموظف
     const maxRows = Math.max(
         c.regular.length, c.timed.length, c.duty.length, c.sick.length, c.assign.length, 1
     );
     
-    // نجمع كل الصفوف المتعلقة بهذا الموظف
     let rowsHtml = '';
     for (let i = 0; i < maxRows; i++) {
         const reg = c.regular[i];
@@ -395,22 +450,33 @@ function renderReport(){
         const sick = c.sick[i];
         const assign = c.assign[i];
         
+        const timeFromStr = timed ? formatTime12(timed.timeFrom) : '';
+        const timeToStr = timed ? formatTime12(timed.timeTo) : '';
+        const durationStr = timed ? duration(timed.timeFrom, timed.timeTo) : '';
+
         rowsHtml += `<tr>
             ${i===0 ? `<td rowspan="${maxRows}" class="merged">${counter}</td><td rowspan="${maxRows}" class="merged">${esc(name)}</td>` : ''}
             
+            <!-- اعتيادية -->
             <td>${reg ? (reg.day || dayName(reg.date)) : ''}</td>
             <td>${reg ? reg.date : ''}</td>
             
+            <!-- الزمنية -->
             <td>${timed ? (timed.day || dayName(timed.date)) : ''}</td>
             <td>${timed ? timed.date : ''}</td>
-            <td>${timed ? timed.timeFrom : ''}</td>
+            <td>${timeFromStr}</td>
+            <td>${timeToStr}</td>
+            <td>${durationStr}</td>
             
+            <!-- الواجب -->
             <td>${duty ? (duty.day || dayName(duty.date)) : ''}</td>
             <td>${duty ? duty.date : ''}</td>
             
+            <!-- المرضية -->
             <td>${sick ? (sick.day || dayName(sick.date)) : ''}</td>
             <td>${sick ? sick.date : ''}</td>
             
+            <!-- التكليف -->
             <td>${assign ? (assign.day || dayName(assign.date)) : ''}</td>
             <td>${assign ? assign.date : ''}</td>
             <td>${assign ? esc(assign.destination) : ''}</td>
@@ -420,7 +486,7 @@ function renderReport(){
     counter++;
  });
 
- $('reportBody').innerHTML = html || '<tr><td colspan="14" class="empty">لا توجد بيانات لعرضها في هذا الشهر</td></tr>';
+ $('reportBody').innerHTML = html || '<tr><td colspan="16" class="empty">لا توجد بيانات لعرضها في هذا الشهر</td></tr>';
 }
 function render(){refreshEmployees();renderRecords();renderReport();updateDateDay()}
 $('restoreNames').onclick=()=>{data.employees=[...new Set([...OFFICIAL_EMPLOYEES,...data.employees])];persist();render();alert('تمت استعادة قائمة الأسماء الأصلية.');};
@@ -432,7 +498,7 @@ $('clearMovement').onclick=()=>{['employee','kind','timeFrom','timeTo','destinat
 ['filterEmployee','filterKind','filterMonth'].forEach(id=>$(id).addEventListener('change',renderRecords));
 ['reportMonth','reportEmployee'].forEach(id=>$(id).addEventListener('change',renderReport));
 $('clearFilters').onclick=()=>{$('filterEmployee').value='';$('filterKind').value='';$('filterMonth').value='';renderRecords()};
-$('exportCsv').onclick=()=>{let rows=[['الموظف','المفردة','اليوم','التاريخ','من','إلى','المدة','جهة التكليف'],...data.movements.map(m=>[m.employee,m.kind,m.day||dayName(m.date),m.date,m.timeFrom,m.timeTo,m.kind==='اجازة زمنية'?duration(m.timeFrom,m.timeTo):'',m.destination])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='سجل_الحركات.csv';a.click();URL.revokeObjectURL(a.href)};
+$('exportCsv').onclick=()=>{let rows=[['الموظف','المفردة','اليوم','التاريخ','من','إلى','المدة','جهة التكليف'],...data.movements.map(m=>[m.employee,m.kind,m.day||dayName(m.date),m.date,formatTime12(m.timeFrom),formatTime12(m.timeTo),m.kind==='اجازة زمنية'?duration(m.timeFrom,m.timeTo):'',m.destination])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='سجل_الحركات.csv';a.click();URL.revokeObjectURL(a.href)};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='reportPanel')renderReport()});
 showKindFields();persist();render();
 </script>
