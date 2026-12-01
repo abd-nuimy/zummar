@@ -313,7 +313,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 // ==========================================
 const SUPABASE_URL = 'https://nhkstnatdykwxonyvwd.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oa3N0bmF0ZHlrd3hvbnl2dnhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDIwNzUsImV4cCI6MjExMTcxODA3NX0.sbj5ILH9jnAX7OvDsYR1-8LQjRoaI1JQQDMkb00Aig8';
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// نستخدم متغير بسم مختلف لتجنب تعارض الأسماء
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const TABLE_NAME = '"zummar-data"'; 
 
 // ==========================================
@@ -391,7 +392,7 @@ async function saveMovement(){
  btn.textContent = 'جاري الحفظ...';
 
  try {
-   const { error } = await supabase.from(TABLE_NAME).insert([{
+   const { error } = await supabaseClient.from(TABLE_NAME).insert([{
      date: date,
      day: dayName(date),
      employee: employee,
@@ -419,7 +420,7 @@ async function saveMovement(){
 async function deleteMovement(id){
  if(!confirm('هل تريد حذف هذه الحركة من قاعدة البيانات؟')) return;
  try {
-   const { error } = await supabase.from(TABLE_NAME).delete().eq('id', id);
+   const { error } = await supabaseClient.from(TABLE_NAME).delete().eq('id', id);
    if (error) throw error;
    await loadDataFromSupabase();
  } catch(err) {
@@ -559,7 +560,7 @@ function render(){refreshEmployees();renderRecords();renderReport();updateDateDa
 
 async function loadDataFromSupabase() {
   try {
-    const { data: movements, error } = await supabase.from(TABLE_NAME).select('*');
+    const { data: movements, error } = await supabaseClient.from(TABLE_NAME).select('*');
     if (error) throw error;
     data.movements = movements || [];
     render();
@@ -623,7 +624,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 
 // تشغيل الدوال عند بدء التشغيل
 showKindFields();
-refreshEmployees(); // لضمان ظهور الأسماء فوراً قبل الاتصال بقاعدة البيانات
+refreshEmployees();
 loadDataFromSupabase();
 </script>
 </body>
