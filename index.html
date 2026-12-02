@@ -305,17 +305,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 </div>
 
-<!-- تضمين مكتبة Supabase قبل تشغيل السكربت الخاص بنا -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- تضمين مكتبة Appwrite -->
+<script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.1"></script>
 <script>
+const { Client, Databases, ID, Query } = Appwrite;
+
 // ==========================================
-// إعدادات Supabase الخاصة بك
+// إعدادات Appwrite الخاصة بك (تم وضع المفاتيح الخاصة بك)
 // ==========================================
-const SUPABASE_URL = 'https://nhkstnatdykwxonyvwd.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oa3N0bmF0ZHlrd3hvbnl2dnhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDIwNzUsImV4cCI6MjExMTcxODA3NX0.sbj5ILH9jnAX7OvDsYR1-8LQjRoaI1JQQDMkb00Aig8';
-// نستخدم متغير بسم مختلف لتجنب تعارض الأسماء
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const TABLE_NAME = '"zummar-data"'; 
+const client = new Client()
+    .setEndpoint('https://cloud.appwrite.io/v1')
+    .setProject('6b0fa7ce002532c0f6b5');
+
+const databases = new Databases(client);
+const DATABASE_ID = 'zummar-db';
+const COLLECTION_ID = 'zummar-db';
 
 // ==========================================
 // باقي منطق التطبيق
@@ -380,6 +384,7 @@ function updateDateDay(){
  $('dayPreview').textContent = d ? ('اليوم: '+dn+' — التاريخ: '+d) : 'يظهر اسم اليوم بجانب التاريخ مباشرة بعد اختيار التاريخ.';
 }
 
+// دالة الحفظ في Appwrite
 async function saveMovement(){
  const employee=$('employee').value,kind=$('kind').value,date=$('date').value;
  if(!employee||!kind||!date){alert('يرجى اختيار اسم الموظف ونوع الحركة والتاريخ.');return}
@@ -392,7 +397,7 @@ async function saveMovement(){
  btn.textContent = 'جاري الحفظ...';
 
  try {
-   const { error } = await supabaseClient.from(TABLE_NAME).insert([{
+   const payload = {
      date: date,
      day: dayName(date),
      employee: employee,
@@ -401,14 +406,14 @@ async function saveMovement(){
      time_to: kind==='اجازة زمنية' ? formatTime12(timeTo) : '',
      destination: kind==='تكليف' ? $('destination').value : '',
      details: $('details').value.trim()
-   }]);
-
-   if (error) throw error;
+   };
    
+   await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), payload);
+
    alert('تم حفظ الحركة في قاعدة البيانات بنجاح!');
    $('kind').value='';$('timeFrom').value='';$('timeTo').value='';$('destination').value='';$('details').value='';
    showKindFields();updateDateDay();
-   await loadDataFromSupabase();
+   await loadDataFromAppwrite();
  } catch (err) {
    alert('حدث خطأ أثناء الحفظ: ' + err.message);
  } finally {
@@ -417,12 +422,12 @@ async function saveMovement(){
  }
 }
 
+// دالة الحذف من Appwrite
 async function deleteMovement(id){
  if(!confirm('هل تريد حذف هذه الحركة من قاعدة البيانات؟')) return;
  try {
-   const { error } = await supabaseClient.from(TABLE_NAME).delete().eq('id', id);
-   if (error) throw error;
-   await loadDataFromSupabase();
+   await databases.deleteDocument(DATABASE_ID, COLLECTION_ID, id);
+   await loadDataFromAppwrite();
  } catch(err) {
    alert('خطأ في الحذف: ' + err.message);
  }
@@ -449,7 +454,7 @@ function renderRecords(){
     <td>${m.time_to||'—'}</td>
     <td>${m.kind==='اجازة زمنية'?duration(m.time_from.replace(/[^\d:]/g, ''),m.time_to.replace(/[^\d:]/g, '')):'—'}</td>
     <td>${esc(m.destination||'—')}</td>
-    <td class="no-print"><button class="btn danger" onclick="deleteMovement(${m.id})">حذف</button></td>
+    <td class="no-print"><button class="btn danger" onclick="deleteMovement('${m.$id}')">حذف</button></td>
  </tr>`).join(''):'<tr><td colspan="10" class="empty">لا توجد حركات مطابقة</td></tr>';
 }
 
@@ -558,11 +563,13 @@ function renderReport(){
 
 function render(){refreshEmployees();renderRecords();renderReport();updateDateDay()}
 
-async function loadDataFromSupabase() {
+// دالة جلب البيانات من Appwrite
+async function loadDataFromAppwrite() {
   try {
-    const { data: movements, error } = await supabaseClient.from(TABLE_NAME).select('*');
-    if (error) throw error;
-    data.movements = movements || [];
+    const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
+      Query.orderDesc('$createdAt')
+    ]);
+    data.movements = response.documents;
     render();
   } catch (err) {
     console.error('خطأ في تحميل البيانات:', err);
@@ -625,7 +632,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 // تشغيل الدوال عند بدء التشغيل
 showKindFields();
 refreshEmployees();
-loadDataFromSupabase();
+loadDataFromAppwrite(); 
 </script>
 </body>
 </html>
