@@ -317,6 +317,7 @@ const client = new Client()
     .setEndpoint('https://fra.cloud.appwrite.io/v1')
     .setProject('6b0fa7ce002532c0f6b5');
 
+const databases = new Databases(client);
 const DATABASE_ID = '6b0fa7ea002360141935';
 const COLLECTION_ID = '6b0fa800001e89198b03';
 // ==========================================
@@ -399,12 +400,12 @@ async function saveMovement(){
      date: date,
      day: dayName(date),
      employee: employee,
-     kind: kind,
-     time_from: kind==='اجازة زمنية' ? formatTime12(timeFrom) : '',
-     time_to: kind==='اجازة زمنية' ? formatTime12(timeTo) : '',
-     destination: kind==='تكليف' ? $('destination').value : '',
-     details: $('details').value.trim()
+     kind: kind
    };
+   if(kind==='اجازة زمنية'){ payload.time_from = formatTime12(timeFrom); payload.time_to = formatTime12(timeTo); }
+   if(kind==='تكليف'){ payload.destination = $('destination').value; }
+   const det = $('details').value.trim();
+   if(det){ payload.details = det; }
    
    await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), payload);
 
@@ -450,7 +451,7 @@ function renderRecords(){
     <td>${m.date}</td>
     <td>${m.time_from||'—'}</td>
     <td>${m.time_to||'—'}</td>
-    <td>${m.kind==='اجازة زمنية'?duration(m.time_from.replace(/[^\d:]/g, ''),m.time_to.replace(/[^\d:]/g, '')):'—'}</td>
+    <td>${m.kind==='اجازة زمنية'?duration((m.time_from||'').replace(/[^\d:]/g, ''),(m.time_to||'').replace(/[^\d:]/g, '')):'—'}</td>
     <td>${esc(m.destination||'—')}</td>
     <td class="no-print"><button class="btn danger" onclick="deleteMovement('${m.$id}')">حذف</button></td>
  </tr>`).join(''):'<tr><td colspan="10" class="empty">لا توجد حركات مطابقة</td></tr>';
@@ -564,13 +565,20 @@ function render(){refreshEmployees();renderRecords();renderReport();updateDateDa
 // دالة جلب البيانات من Appwrite
 async function loadDataFromAppwrite() {
   try {
-    const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
-      Query.orderDesc('$createdAt')
-    ]);
-    data.movements = response.documents;
+    let all = [], cursor = null;
+    while (true) {
+      const q = [Query.orderDesc('$createdAt'), Query.limit(100)];
+      if (cursor) q.push(Query.cursorAfter(cursor));
+      const res = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, q);
+      all = all.concat(res.documents);
+      if (res.documents.length < 100) break;
+      cursor = res.documents[res.documents.length - 1].$id;
+    }
+    data.movements = all;
     render();
   } catch (err) {
     console.error('خطأ في تحميل البيانات:', err);
+    alert('تعذر تحميل البيانات: ' + err.message);
   }
 }
 
@@ -583,7 +591,7 @@ $('clearMovement').onclick=()=>{['employee','kind','timeFrom','timeTo','destinat
 ['filterEmployee','filterKind','filterMonth'].forEach(id=>$(id).addEventListener('change',renderRecords));
 ['reportMonth','reportEmployee'].forEach(id=>$(id).addEventListener('change',renderReport));
 $('clearFilters').onclick=()=>{$('filterEmployee').value='';$('filterKind').value='';$('filterMonth').value='';renderRecords()};
-$('exportCsv').onclick=()=>{let rows=[['الموظف','المفردة','اليوم','التاريخ','من','إلى','المدة','جهة التكليف'],...data.movements.map(m=>[m.employee,m.kind,m.day||dayName(m.date),m.date,m.time_from,m.time_to,m.kind==='اجازة زمنية'?duration(m.time_from.replace(/[^\d:]/g, ''),m.time_to.replace(/[^\d:]/g, '')):'',m.destination])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='سجل_الحركات.csv';a.click();URL.revokeObjectURL(a.href)};
+$('exportCsv').onclick=()=>{let rows=[['الموظف','المفردة','اليوم','التاريخ','من','إلى','المدة','جهة التكليف'],...data.movements.map(m=>[m.employee,m.kind,m.day||dayName(m.date),m.date,m.time_from,m.time_to,m.kind==='اجازة زمنية'?duration((m.time_from||'').replace(/[^\d:]/g, ''),(m.time_to||'').replace(/[^\d:]/g, '')):'',m.destination])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='سجل_الحركات.csv';a.click();URL.revokeObjectURL(a.href)};
 
 // ==========================================
 // منطق لوحة الإدارة (نافذة مخصصة)
